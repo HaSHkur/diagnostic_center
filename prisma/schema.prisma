@@ -1,0 +1,71 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Patient {
+  id    Int    @id @default(autoincrement())
+  name  String
+  bills Appointment[]
+  contactNo String
+}
+
+model Appointment {
+  id         Int      @id @default(autoincrement())
+  createdAt  DateTime @default(now())
+  patient    Patient  @relation(fields: [patientId], references: [id])
+  patientId  Int
+  entries    BillEntry[]
+  status Status
+  staff Staff @relation(fields: [createdById], references: [id])
+  createdById Int
+}
+
+model BillEntry {
+  id            Int         @id @default(autoincrement())
+  price         Float       // Total price for this entry
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+  appointmentId Int
+  tests         Test[]      
+}
+
+model Test {
+  id          Int         @id @default(autoincrement())
+  name        String
+  price       Float
+  type        String
+  billEntries BillEntry[] 
+}
+
+model Staff {
+  id            Int         @id @default(autoincrement())
+  name String
+  contactNo String
+  role Role
+  appointments Appointment[]
+}
+
+enum Status{
+  CREATED 
+  PENDING
+  IN_PROGRESS
+  CANCELLED
+  COMPLETED
+}
+
+enum Role {
+  RECEPTIONIST
+  LAB_ATTENDANT
+  REPORT_DELIVERY 
+  SAMPLE_COLLECTOR
+}
